@@ -1,17 +1,25 @@
 import {allowedURL, resourceURL, safeName, extensionOf, stripVideoLabel, videoDisplayName, outputName, uniqueName, parseCatalog, parseStudy, parseResources, resolveResource, chapterURL, assertCoursePage, mimeFor, sleep, MAX_FILE_BYTES} from './core.js';
 
 const $ = id => document.getElementById(id);
-const model = { chapters: [], source: null, busy: false, cancelled: false, controller: null, records: [], failedIds: new Set(), used: new Set(), archive: null, archiveBytes: 0, archivePart: 0, saved: 0, discovered: 0, skipped: 0, errors: 0, scanErrors: new Set(), saveErrors: new Set(), objectURLs: new Map() };
+const model = { chapters: [], source: null, busy: false, cancelled: false, records: [], failedIds: new Set(), used: new Set(), saved: 0, skipped: 0, errors: 0, objectURLs: new Map() };
 const ZIP_LIMIT = 200 * 1024 * 1024;
 const SCAN_CONCURRENCY = 6;
 const activeRequests = new Set();
+const chapterRows = new Map();
+const dirtyChapters = new Set();
 let renderTimer;
+let checkpointTimer;
 let recentPreview;
-function scheduleScanRender() {
+function scheduleScanRender(chapter) {
+  dirtyChapters.add(chapter);
   if (renderTimer) return;
-  renderTimer = setTimeout(()=>{renderTimer = null; render();},100);
+  renderTimer = setTimeout(()=>{
+    renderTimer = null;
+    render(dirtyChapters);
+    dirtyChapters.clear();
+  },100);
 }
-function filenameFor(chapter, file, extension, index, includeNumber) {
+function filenameFor(chapter, file, extension, index, count, includeNumber) {
   if (file.nameMode === 'original' && file.name) {
     const original = displayName(file);
     const originalExt = extensionOf(original);
@@ -19,7 +27,7 @@ function filenameFor(chapter, file, extension, index, includeNumber) {
   }
   const chapterName = file.media === 'video' ? stripVideoLabel(chapter.title) || '课件' : chapter.title;
   const title = (includeNumber && chapter.number ? chapter.number+' ' : '')+chapterName;
-  return outputName({...chapter,title},extension,index,visibleFiles(chapter).length);
+  return outputName({title},extension,index,count);
 }
 function displayName(file) {
   return file.media === 'video' ? videoDisplayName(file.name) : file.name;
@@ -41,7 +49,7 @@ function log(message, error = false) {
 function notice(message, error = false) { $('notice').textContent = message; $('notice').classList.toggle('error', error); }
 function visibleChapters() {
   const term = $('search').value.trim().toLowerCase();
-  return model.chapters.filter(c => `${c.number} ${c.title}`.toLowerCase().includes(term));
+  return term ? model.chapters.filter(c => `${c.number} ${c.title}`.toLowerCase().includes(term)) : model.chapters;
 }
 function chooseFile(chapter, file, selected) {
   chapter.fileChoices ||= new Map();
@@ -56,6 +64,7 @@ function needsMediaRescan(chapter, includeMedia) {
 }
 const mediaRescanHint = '音视频设置已更改。请重新扫描相关课节，确认清单后再下载。';
 function checkpoint() {
+  clearTimeout(checkpointTimer);
   if (!model.key || !model.loaded) return;
   try {
     const chapters = model.chapters.map(c=>({
@@ -67,6 +76,10 @@ function checkpoint() {
   } catch {
     notice('无法保存本地进度，请保持任务面板打开。',true);
   }
+}
+function scheduleCheckpoint() {
+  clearTimeout(checkpointTimer);
+  checkpointTimer = setTimeout(checkpoint,120);
 }
 function fileKey(c,file) { return c.id+'/'+file.objectid; }
 function retryable(c) { return c.scanError || chosenFiles(c).some(file=>file.result==='failed'); }
@@ -92,103 +105,120 @@ async function restore() {
   for (const [id,value] of Object.entries(saved.settings)) $(id).checked=value;
   return true;
 }
-function render() {
-  const fragment = document.createDocumentFragment();
-  for (const c of visibleChapters()) {
-    const shownFiles = visibleFiles(c);
-    const block = document.createElement('div'); block.className = 'chapter-block'; block.dataset.chapterId = c.id;
-    const row = document.createElement('label'); row.className = 'chapter' + (c.group ? ' group' : '');
-    const input = document.createElement('input'); input.type = 'checkbox'; input.checked = c.selected; input.disabled = model.busy; input.setAttribute('aria-label', `${c.number} ${c.title}`);
-    input.addEventListener('change', () => {
-      c.selected = input.checked;
-      if (c.group) for (const child of model.chapters) if (child.number.startsWith(c.number + '.')) child.selected = input.checked;
-      render();
-    });
-    const title = document.createElement('span'); title.className = 'title';
-    const num = document.createElement('span'); num.className = 'num'; num.textContent = c.number;
-    title.append(num, document.createTextNode(c.title));
-    const badge = document.createElement('span'); badge.className = 'badge ' + c.state;
-    badge.textContent = c.state === 'ready' ? `已选 ${chosenFiles(c).length}/${shownFiles.length} 份` : statusLabels[c.state];
-    if (c.error) row.title = c.error;
-    row.append(input, title, badge); block.append(row);
-    if (shownFiles.length) {
-      const files = document.createElement('div'); files.className = 'file-list'; files.setAttribute('aria-label', `${c.number} ${c.title}的课件`);
-      const tools = document.createElement('div'); tools.className = 'file-tools';
-      const count = document.createElement('span'); count.textContent = `${chosenFiles(c).length}/${shownFiles.length} 份已勾选`;
-      tools.append(count);
-      for (const [text, selected] of [['本节全选',true],['本节全不选',false]]) {
-        const button = document.createElement('button'); button.className = 'quiet'; button.textContent = text; button.disabled = model.busy;
-        button.addEventListener('click',()=>{for (const file of shownFiles) chooseFile(c,file,selected); render();}); tools.append(button);
-      }
-      files.append(tools);
-      shownFiles.forEach((file,index)=>{
-        const label = document.createElement('label'); label.className = 'file-row';
-        const check = document.createElement('input'); check.type = 'checkbox'; check.checked = file.selected !== false; check.disabled = model.busy;
-        const originalName = displayName(file) || `课件 ${index+1}`;
-        check.setAttribute('aria-label',`${c.number} ${c.title} · 第${index+1}份 · ${originalName}`);
-        check.addEventListener('change',()=>{chooseFile(c,file,check.checked); render();});
-        const description = document.createElement('span'); description.className = 'file-description';
-        const name = document.createElement('span'); name.textContent = `${index+1}. ${originalName}`;
-        const target = document.createElement('small');
-        target.textContent = '保存为：'+filenameFor(c,file,file.extension || '',index,$('number').checked);
-        description.append(name,target);
-        if (file.result) {
-          const result = document.createElement('small');
-          result.textContent = file.result==='saved' ? '已保存' : '失败 · '+file.error;
-          description.append(result);
-        }
-        const preview = document.createElement('button');
-        preview.type = 'button';
-        preview.className = 'quiet preview-button';
-        preview.textContent = '预览';
-        preview.disabled = model.busy;
-        preview.setAttribute('aria-label', '预览 '+originalName);
-        preview.addEventListener('click',()=>void previewFile(c,file));
-        const fileRow = document.createElement('div');
-        fileRow.className = 'file-row';
-        label.className = 'file-row';
-        label.append(check,description);
-        const naming = document.createElement('div');
-        naming.className = 'name-options';
-        naming.setAttribute('role','group');
-        naming.setAttribute('aria-label','文件名方式 '+originalName);
-        for (const [value,title] of [['chapter','章节名'],['original','原名']]) {
-          const option = document.createElement('button');
-          option.type = 'button';
-          option.textContent = title;
-          option.disabled = model.busy;
-          option.setAttribute('aria-pressed',String((file.nameMode || 'chapter') === value));
-          option.addEventListener('click',()=>{
-            file.nameMode = value;
-            for (const sibling of naming.children) sibling.setAttribute('aria-pressed',String(sibling===option));
-            target.textContent = '保存为：'+filenameFor(c,file,file.extension || '',index,$('number').checked);
-            checkpoint();
-          });
-          naming.append(option);
-        }
-        fileRow.append(label,naming,preview);
-        files.append(fileRow);
-      });
-      block.append(files);
+function cloneTemplate(id) { return $(id).content.firstElementChild.cloneNode(true); }
+function chapterRow(c) {
+  const block = cloneTemplate('chapter-template');
+  const row = block.firstElementChild;
+  const input = row.querySelector('input');
+  const inputLabel = `${c.number} ${c.title}`;
+  block.dataset.chapterId = c.id;
+  row.classList.toggle('group',c.group);
+  row.title = c.error || '';
+  input.checked = c.selected;
+  input.disabled = model.busy;
+  input.setAttribute('aria-label',inputLabel);
+  input.addEventListener('change',()=>{
+    c.selected = input.checked;
+    if (c.group) for (const child of model.chapters) {
+      if (child.number.startsWith(c.number+'.')) child.selected = input.checked;
     }
-    fragment.append(block);
-  }
-  if (!fragment.childNodes.length) { const p = document.createElement('p'); p.className = 'empty'; p.textContent = model.chapters.length ? '没有匹配的章节' : '未读取到目录，请先打开课程章节页面'; fragment.append(p); }
-  $('chapters').replaceChildren(fragment);
-  const selected = model.chapters.filter(c=>c.selected).length;
-  const selectedFiles = model.chapters.filter(c=>c.selected).reduce((sum,c)=>sum+chosenFiles(c).length,0);
-  $('selection').textContent = `共 ${model.chapters.length} 个目录项，已选 ${selected} 项 · ${selectedFiles} 份已识别课件`;
+    render(c.group ? null : []);
+  });
+  row.querySelector('.num').textContent = c.number;
+  row.querySelector('.title').append(c.title);
+  const shown = visibleFiles(c);
+  const count = shown.filter(file=>file.selected !== false).length;
+  const badge = row.querySelector('.badge');
+  badge.classList.add(c.state);
+  badge.textContent = c.state === 'ready' ? `已选 ${count}/${shown.length} 份` : statusLabels[c.state];
+  if (!shown.length) return block;
+
+  const list = cloneTemplate('file-list-template');
+  list.setAttribute('aria-label',inputLabel+'的课件');
+  list.querySelector('span').textContent = `${count}/${shown.length} 份已勾选`;
+  list.querySelectorAll('button').forEach((button,index)=>{
+    button.disabled = model.busy;
+    button.addEventListener('click',()=>{
+      for (const file of shown) chooseFile(c,file,index===0);
+      render([c]);
+    });
+  });
+  shown.forEach((file,index)=>{
+    const item = cloneTemplate('file-template');
+    const name = displayName(file) || `课件 ${index+1}`;
+    const check = item.querySelector('input');
+    const preview = item.querySelector('.preview-button');
+    const modes = item.querySelector('.name-options');
+    const result = item.querySelector('.file-result');
+    const [filename,savedAs] = item.querySelector('.file-description').children;
+    check.checked = file.selected !== false;
+    check.disabled = preview.disabled = model.busy;
+    check.setAttribute('aria-label',`${inputLabel} · 第${index+1}份 · ${name}`);
+    check.addEventListener('change',()=>{chooseFile(c,file,check.checked); render([c]);});
+    preview.setAttribute('aria-label','预览 '+name);
+    preview.addEventListener('click',()=>void previewFile(c,file));
+    modes.setAttribute('aria-label','文件名方式 '+name);
+    filename.textContent = `${index+1}. ${name}`;
+    if (file.result) {
+      result.hidden = false;
+      result.textContent = file.result === 'saved' ? '已保存' : '失败 · '+file.error;
+    }
+    const updateName = ()=>{
+      savedAs.textContent = '保存为：'+filenameFor(c,file,file.extension || '',index,shown.length,$('number').checked);
+      for (const button of modes.children) button.setAttribute('aria-pressed',String(button.value === (file.nameMode || 'chapter')));
+    };
+    for (const button of modes.children) {
+      button.disabled = model.busy;
+      button.addEventListener('click',()=>{file.nameMode = button.value; updateName(); checkpoint();});
+    }
+    updateName();
+    list.append(item);
+  });
+  block.append(list);
+  return block;
+}
+function render(changed = null, persist = true) {
   const visible = visibleChapters();
-  $('all').checked = visible.length > 0 && visible.every(c=>c.selected);
-  $('all').indeterminate = visible.some(c=>c.selected) && !visible.every(c=>c.selected);
-  for (const id of ['start','scan','rescan']) $(id).disabled = model.busy || selected === 0;
+  if (changed) {
+    for (const chapter of changed) {
+      const previous = chapterRows.get(chapter);
+      if (!previous) continue;
+      const row = chapterRow(chapter);
+      const focused = document.activeElement;
+      const position = previous.contains(focused) ? [...previous.querySelectorAll('input,button')].indexOf(focused) : -1;
+      previous.replaceWith(row);
+      if (position >= 0) row.querySelectorAll('input,button')[position]?.focus({preventScroll:true});
+      chapterRows.set(chapter,row);
+    }
+  } else {
+    chapterRows.clear();
+    const fragment = document.createDocumentFragment();
+    for (const chapter of visible) {
+      const row = chapterRow(chapter);
+      chapterRows.set(chapter,row);
+      fragment.append(row);
+    }
+    if (chapterRows.size) $('chapters').replaceChildren(fragment);
+    else {
+      const empty = document.createElement('p'); empty.className = 'empty';
+      empty.textContent = model.chapters.length ? '没有匹配的章节' : '未读取到目录，请先打开课程章节页面';
+      $('chapters').replaceChildren(empty);
+    }
+  }
+  const selected = model.chapters.filter(c=>c.selected);
+  const selectedFiles = selected.reduce((sum,c)=>sum+chosenFiles(c).length,0);
+  $('selection').textContent = `共 ${model.chapters.length} 个目录项，已选 ${selected.length} 项 · ${selectedFiles} 份已识别课件`;
+  const visibleSelected = visible.filter(c=>c.selected).length;
+  $('all').checked = visibleSelected > 0 && visibleSelected === visible.length;
+  $('all').indeterminate = visibleSelected > 0 && visibleSelected < visible.length;
+  for (const id of ['start','scan','rescan']) $(id).disabled = model.busy || selected.length === 0;
   $('split-zip').disabled = model.busy || !$('zip').checked;
   for (const id of ['reload','all','invert','has-files','zip','number','media']) $(id).disabled = model.busy;
   $('stop').disabled = !model.busy || model.cancelled;
   $('retry').disabled = model.busy || !model.chapters.some(retryable);
   $('clear-saved').disabled = model.busy || Boolean(model.pending) || !model.chapters.some(c=>c.selected && chosenFiles(c).some(file=>file.result==='saved'));
   $('report').disabled = model.busy || model.records.length === 0;
-  checkpoint();
+  if (persist) scheduleCheckpoint();
 }
 function checkStopped() { if (model.cancelled) throw new DOMException('任务已停止', 'AbortError'); }
 function updateProgress(current, total) {
@@ -267,7 +297,7 @@ async function request(url, binary = false) {
       if (/text\/html|application\/json/i.test(type)) throw new Error('下载接口返回了网页或错误信息，请检查登录和资源权限');
       const expected = Number(response.headers.get('Content-Length'));
       if (expected > MAX_FILE_BYTES) throw new Error('单个文件超过 256 MB，请在课程页单独下载');
-      const chunks = []; let received = 0;
+      const chunks = []; let received = 0, lastProgress = -Infinity;
       if (!response.body) return new Uint8Array(await response.arrayBuffer());
       const reader = response.body.getReader();
       while (true) {
@@ -276,7 +306,12 @@ async function request(url, binary = false) {
         checkStopped(); received += value.byteLength;
         if (received > MAX_FILE_BYTES) { await reader.cancel(); throw new Error('单个文件超过 256 MB，请在课程页单独下载'); }
         chunks.push(value);
-        $('transfer').textContent = `接收课件：${(received / 1048576).toFixed(1)} MB` + (expected ? ` / ${(expected / 1048576).toFixed(1)} MB` : '');
+        const now = performance.now();
+        if (now-lastProgress >= 100) {
+          lastProgress = now;
+          $('transfer').textContent = `接收课件：${(received / 1048576).toFixed(1)} MB` +
+            (expected ? ` / ${(expected / 1048576).toFixed(1)} MB` : '');
+        }
       }
       if (!received) throw new Error('下载文件为空');
       const bytes = new Uint8Array(received); let offset = 0;
@@ -376,10 +411,10 @@ previewDialog.addEventListener('close',()=>{
 $('preview-choice').addEventListener('change',()=>{
   if (!previewSession) return;
   chooseFile(previewSession.chapter,previewSession.file,$('preview-choice').checked);
-  render();
+  render([previewSession.chapter]);
 });
 async function scanChapter(c) {
-  c.state = 'working'; c.error = ''; scheduleScanRender();
+  c.state = 'working'; c.error = ''; scheduleScanRender(c);
   if (c.containerOnly) {
     c.files = []; c.state = 'empty'; c.mediaSetting = 'all';
     log(`${c.number} ${c.title}：目录标题，自动跳过`); return;
@@ -412,7 +447,7 @@ async function scanChapter(c) {
   c.scanError = '';
   c.state = c.files.length ? 'ready' : 'empty'; c.mediaSetting = 'all';
   log(`${c.number} ${c.title}：${c.files.length ? `识别到 ${c.files.length} 份课件` : '没有课件，自动跳过'}`);
-  scheduleScanRender();
+  scheduleScanRender(c);
 }
 
 async function saveBlob(blob, filename, keys = []) {
@@ -447,13 +482,32 @@ function archiveLabel(group) {
   const types = {pdf:'PDF', media:'音视频', other:'其他课件'};
   return (model.supplement ? '补充课件' : '课件') + (types[group] ? '_'+types[group] : '');
 }
+async function archiveBlob(files) {
+  const worker = new Worker('archive-worker.js');
+  const controller = new AbortController();
+  activeRequests.add(controller);
+  try {
+    return await new Promise((resolve,reject)=>{
+      controller.signal.addEventListener('abort',()=>reject(new DOMException('任务已停止','AbortError')),{once:true});
+      worker.addEventListener('error',()=>reject(new Error('无法启动 ZIP 打包程序')));
+      worker.addEventListener('message',({data})=>{
+        if (data.error) reject(new Error(data.error));
+        else if (data.blob) resolve(data.blob);
+        else $('transfer').textContent = `正在打包：${data.percent}%`;
+      });
+      const entries = files.map(({name,bytes,compress})=>({name,bytes,compress}));
+      worker.postMessage(entries,entries.map(({bytes})=>bytes.buffer));
+    });
+  } finally {
+    activeRequests.delete(controller);
+    worker.terminate();
+  }
+}
 async function flushArchive(group, batch) {
   if (!batch.files.length) return;
   checkStopped();
   $('transfer').textContent = '正在生成 ZIP，请稍候…';
-  const blob = await batch.zip.generateAsync({type:'blob',streamFiles:true}, meta => {
-    checkStopped(); $('transfer').textContent = `正在打包：${meta.percent.toFixed(0)}%`;
-  });
+  const blob = await archiveBlob(batch.files);
   const name = `超星课件/${safeName($('course').textContent)}/${safeName($('course').textContent)}_${archiveLabel(group)}_${String(++batch.part).padStart(2,'0')}.zip`;
   await saveBlob(blob,name,batch.files.map(({chapter,file})=>fileKey(chapter,file)));
   for (const {file} of batch.files) file.result = 'saved';
@@ -464,7 +518,6 @@ async function flushArchive(group, batch) {
   resetArchive(batch);
 }
 function resetArchive(batch) {
-  batch.zip = new JSZip();
   batch.files = [];
   batch.bytes = 0;
 }
@@ -500,7 +553,7 @@ async function downloadChapter(c, options) {
       catch (e) { if (e.name === 'AbortError') throw e; throw new Error('资源接口未返回有效信息，请检查课程登录状态及资源权限'); }
       const resolved = resolveResource(info, resource, model.source.url);
       const data = await request(resolved.url,true);
-      const filename = uniqueName(filenameFor(c,resource,resolved.extension,i,options.number),model.used);
+      const filename = uniqueName(filenameFor(c,resource,resolved.extension,i,files.length,options.number),model.used);
       if (options.zip) {
         const group = !options.splitZip ? 'all' : resource.media ? 'media' : resolved.extension === '.pdf' ? 'pdf' : 'other';
         if (!model.archives.has(group)) {
@@ -514,9 +567,8 @@ async function downloadChapter(c, options) {
           for (const [key,entry] of model.archives) await saveArchive(key,entry);
         }
         const compress = /^(\.txt|\.csv|\.rtf)$/.test(resolved.extension);
-        batch.zip.file(filename,data,{compression:compress ? 'DEFLATE' : 'STORE'});
         batch.bytes += data.byteLength;
-        batch.files.push({chapter:c,file:resource});
+        batch.files.push({chapter:c,file:resource,name:filename,bytes:data,compress});
       } else {
         await saveBlob(new Blob([data],{type:mimeFor(resolved.extension)}),`超星课件/${safeName($('course').textContent)}/${filename}`,[fileKey(c,resource)]);
         resource.result = 'saved'; model.pending = null; model.saved++;
@@ -527,7 +579,7 @@ async function downloadChapter(c, options) {
       if (e.name === 'AbortError') throw e;
       resource.result = 'failed'; resource.error = e.message;
       checkpoint();
-      failures++; model.errors++; model.failedIds.add(c.id); model.saveErrors.add(c.id);
+      failures++; model.errors++; model.failedIds.add(c.id);
       log(`${c.number} ${c.title}，第 ${i+1} 份课件失败：${e.message}`,true);
     }
   }
@@ -568,26 +620,36 @@ async function run(scanOnly = false, retry = false, forceScan = false) {
   model.busy = true; model.cancelled = false; model.saved = 0; model.skipped = 0; model.errors = 0;
   model.archives = new Map();
   model.supplement = retry;
-  model.used = new Set(); model.failedIds = new Set(); model.scanErrors = new Set(); model.saveErrors = new Set();
+  model.used = new Set(); model.failedIds = new Set();
   render(); log(`${scanOnly ? '开始扫描' : '开始下载'}：${selected.length} 个目录项${options.zip && !scanOnly ? '，ZIP 打包' : ''}`);
   notice('任务进行中，请保持本页打开。'); let completed = 0;
   const zipChapters = new Set();
   try {
-    const processChapter = async c => {
-      checkStopped();
+    const prepareChapter = async c => {
+      const needsScan = c.mediaSetting === undefined;
       try {
-        const needsScan = c.mediaSetting === undefined;
+        checkStopped();
         if (needsScan || (scanOnly && (forceScan || c.scanError || needsMediaRescan(c,options.media)))) await scanChapter(c);
         else c.scanError = '';
+        return {needsScan};
+      } catch (error) {
+        return {error};
+      }
+    };
+    const processChapter = async (c, preparation = prepareChapter(c)) => {
+      try {
+        const {error,needsScan} = await preparation;
+        checkStopped();
+        if (error) throw error;
         if (!visibleFiles(c).length) model.skipped++;
         else if (!scanOnly && !chosenFiles(c).length) {model.skipped++; log(`${c.number} ${c.title}：未勾选课件，跳过下载`);}
         else if (!scanOnly) { if (options.zip) zipChapters.add(c); await downloadChapter(c,{...options,retry:retry && !needsScan}); }
       } catch (e) {
         if (e.name === 'AbortError') { c.state = 'stopped'; throw e; }
-        c.state = 'error'; c.error = e.message; c.scanError = e.message; model.errors++; model.failedIds.add(c.id); model.scanErrors.add(c.id);
+        c.state = 'error'; c.error = e.message; c.scanError = e.message; model.errors++; model.failedIds.add(c.id);
         log(`${c.number} ${c.title}：${e.message}`,true);
       }
-      completed++; updateProgress(completed,selected.length); scheduleScanRender();
+      completed++; updateProgress(completed,selected.length); scheduleScanRender(c);
     };
     if (scanOnly) {
       let next = 0;
@@ -599,9 +661,21 @@ async function run(scanOnly = false, retry = false, forceScan = false) {
       const failure = results.find(result=>result.status==='rejected');
       if (failure) throw failure.reason;
     } else {
-      for (const c of selected) {
-        await processChapter(c);
-        await sleep(350);
+      // Fetch metadata ahead of the current file while keeping save/ZIP operations in chapter order.
+      const pending = new Map();
+      let next = 0;
+      try {
+        for (const c of selected) {
+          checkStopped();
+          while (next < selected.length && pending.size < 4) {
+            const chapter = selected[next++];
+            pending.set(chapter,prepareChapter(chapter));
+          }
+          await processChapter(c,pending.get(c));
+          pending.delete(c);
+        }
+      } finally {
+        await Promise.all(pending.values());
       }
     }
     if (!scanOnly && options.zip) {
@@ -617,8 +691,10 @@ async function run(scanOnly = false, retry = false, forceScan = false) {
     log(e.name === 'AbortError' ? '用户停止了任务。' : e.message,true);
   } finally {
     clearTimeout(renderTimer); renderTimer = null;
+    dirtyChapters.clear();
     model.archives.clear(); model.busy = false;
     $('transfer').textContent = ''; updateProgress(completed,selected.length); render();
+    checkpoint();
   }
 }
 
@@ -644,8 +720,8 @@ $('clear-saved').addEventListener('click',()=>{
 });
 $('stop').addEventListener('click',()=>{model.cancelled=true; abortRequests(); $('stop').disabled=true; for (const id of model.objectURLs.keys()) void chrome.downloads.cancel(id).catch(()=>{});});
 $('reload').addEventListener('click',()=>void init());
-$('search').addEventListener('input',render);
-for (const id of ['number','zip','split-zip']) $(id).addEventListener('change',render);
+$('search').addEventListener('input',()=>render(null,false));
+for (const id of ['number','zip','split-zip']) $(id).addEventListener('change',()=>render());
 $('media').addEventListener('change',()=>{
   render();
   if (model.chapters.some(c=>c.selected && needsMediaRescan(c,$('media').checked))) notice(mediaRescanHint);
@@ -661,4 +737,5 @@ $('report').addEventListener('click',async()=>{
   } catch(e) { notice(e.message,true); }
 });
 window.addEventListener('beforeunload',event=>{if(model.busy){event.preventDefault();event.returnValue='';}});
+window.addEventListener('pagehide',checkpoint);
 void init();

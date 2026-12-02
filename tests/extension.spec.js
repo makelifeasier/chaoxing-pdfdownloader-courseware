@@ -115,6 +115,24 @@ test('Preview lets the user remove a PDF from the download selection',async()=>{
     await expect(manager.locator('#update-link')).toBeVisible();
   }finally{await context.close();}
 });
+test('Starting a download scans upcoming chapters in parallel',async()=>{
+  const {context,manager}=await setup();
+  let active=0, peak=0;
+  try {
+    await context.route('**/studentstudyAjax?**',async route=>{
+      peak=Math.max(peak,++active);
+      try {
+        await new Promise(resolve=>setTimeout(resolve,150));
+        const id=new URL(route.request().url()).searchParams.get('chapterId');
+        await route.fulfill({contentType:'text/html; charset=utf-8',body:fragment(id)});
+      } finally { active--; }
+    });
+    await manager.locator('#all').check();
+    await manager.locator('#start').click();
+    await expect(manager.locator('#notice')).toContainText('下载完成');
+    expect(peak).toBeGreaterThan(1);
+  } finally { await context.close(); }
+});
 test('Restored manifest downloads only the outstanding file in a ZIP supplement',async()=>{
   const failure={id:'mapping_1'};
   const {context,manager,worker,requests}=await setup('chromium',failure);

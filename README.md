@@ -4,7 +4,7 @@
 
 [下载 Windows 安装器](https://github.com/makelifeasier/chaoxing-courseware/raw/refs/heads/main/installer/ChaoxingCoursewareSetup.exe) · [下载 ZIP](https://github.com/makelifeasier/chaoxing-courseware/archive/refs/heads/main.zip) · [安装步骤](#安装)
 
-![课件选择面板。映射一节扫描到两份课件，只勾选其中一份，旁边可选择 ZIP 打包。](docs/courseware-selection.jpg)
+![课件选择面板。左侧扫描和选择课件，右侧显示下载设置和任务进度。](docs/courseware-selection.jpg)
 
 *演示使用测试课程。*
 
@@ -29,7 +29,7 @@
 
 安装器无需管理员权限，扩展保存到当前用户的应用数据目录。安装器暂未签名。可查看 [安装器源码](installer/Program.cs)、[浏览器引导源码](installer/BrowserGuide.cs) 和 [构建脚本](installer/build.ps1)。
 
-SHA-256：`C46DA64E063E617990DF7E78F6CC369744D0C58B66ADACC52E51121F991014D8`
+SHA-256：`C0206A8CF12B8E59E11B79A7BA7347F64518FD452B7C04412865A9781977FB93`
 
 **ZIP 手动安装**
 
@@ -70,4 +70,4 @@ SHA-256：`C46DA64E063E617990DF7E78F6CC369744D0C58B66ADACC52E51121F991014D8`
 
 ## 许可
 
-项目使用 GPL-3.0-or-later。JSZip 使用 MIT 许可，详见扩展目录的 `vendor` 文件夹。实现参考了 [超星学习通章节资源直链下载（融合版）](https://github.com/KenXK/ChaoxingDownload_FusionEdition) 的资源读取方式。
+项目使用 GPL-3.0-or-later。[fflate 0.8.3](https://github.com/101arrowz/fflate/tree/v0.8.3) 随扩展提供，使用 MIT 许可。许可文件位于扩展目录的 `vendor` 文件夹。实现参考了 [超星学习通章节资源直链下载（融合版）](https://github.com/KenXK/ChaoxingDownload_FusionEdition) 的资源读取方式。
