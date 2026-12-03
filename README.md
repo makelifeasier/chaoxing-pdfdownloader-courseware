@@ -1,8 +1,8 @@
-# 超星课件下载浏览器扩展
+# 超星学习通课件批量下载插件
 
-适用于 Chrome 和 Microsoft Edge。在学习通打开课程，勾选需要的课节，即可批量下载课件。
+在 Chrome 或 Microsoft Edge 打开超星学习通课程，勾选章节，预览并批量下载课件。支持 PDF、PPT、音视频、按章节命名和 ZIP 分包。
 
-[下载 Windows 安装器](https://github.com/makelifeasier/chaoxing-courseware/raw/refs/heads/main/installer/ChaoxingCoursewareSetup.exe) · [下载 ZIP](https://github.com/makelifeasier/chaoxing-courseware/archive/refs/heads/main.zip) · [安装步骤](#安装)
+[下载首页](https://makelifeasier.github.io/chaoxing-pdfdownloader-courseware/) · [下载 Windows 安装器](https://raw.githubusercontent.com/makelifeasier/chaoxing-pdfdownloader-courseware/main/installer/ChaoxingCoursewareSetup.exe) · [下载 ZIP](https://github.com/makelifeasier/chaoxing-pdfdownloader-courseware/archive/refs/heads/main.zip) · [安装步骤](#安装)
 
 ![课件选择面板。左侧扫描和选择课件，右侧显示下载设置和任务进度。](docs/courseware-selection.jpg)
 
@@ -29,7 +29,7 @@
 
 安装器无需管理员权限，扩展保存到当前用户的应用数据目录。安装器暂未签名。可查看 [安装器源码](installer/Program.cs)、[浏览器引导源码](installer/BrowserGuide.cs) 和 [构建脚本](installer/build.ps1)。
 
-SHA-256：`C0206A8CF12B8E59E11B79A7BA7347F64518FD452B7C04412865A9781977FB93`
+SHA-256：`D5AED3EFBF65C5AC5180D7F2EF3DBC054A0A7492D0FFD0E44EE02CA55C7FBFBF`
 
 **ZIP 手动安装**
 

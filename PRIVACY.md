@@ -12,4 +12,4 @@
 
 卸载扩展可清除浏览器中的扩展数据。已下载的文件由你自行管理。如有问题，可通过 GitHub 仓库反馈。公开反馈时请勿附上账号、课程链接或课件内容。
 
-https://github.com/makelifeasier/chaoxing-courseware/issues
+https://github.com/makelifeasier/chaoxing-pdfdownloader-courseware/issues

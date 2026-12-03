@@ -70,7 +70,7 @@ internal sealed class Installer : Form
         Controls.Add(layout);
         Add(layout, new Label { Text = "超星课件下载", AutoSize = true, Font = new Font(Font.FontFamily, 20, FontStyle.Bold) });
         var author = new LinkLabel { Text = "GitHub / @makelifeasier", AutoSize = true };
-        author.LinkClicked += delegate { Process.Start("https://github.com/makelifeasier/chaoxing-courseware"); };
+        author.LinkClicked += delegate { Process.Start("https://github.com/makelifeasier/chaoxing-pdfdownloader-courseware"); };
         Add(layout, author);
         Add(layout, new Label { Text = "勾选浏览器后点击「安装」。首次使用时，按提示在浏览器中开启开发人员模式，助手会自动继续。", AutoSize = true, MaximumSize = new Size(530, 0) });
 

@@ -1,6 +1,7 @@
 param([string]$OutputPath = (Join-Path $PSScriptRoot 'ChaoxingCoursewareSetup.exe'))
 
 $ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $repo = Split-Path $PSScriptRoot -Parent
 $tempZip = Join-Path ([IO.Path]::GetTempPath()) ("courseware-" + [Guid]::NewGuid().ToString('N') + ".zip")
@@ -12,9 +13,18 @@ if (!(Test-Path -LiteralPath $compiler)) { throw '找不到 Windows 自带的 .N
 
 try {
     $wpf = Join-Path (Split-Path $compiler -Parent) 'WPF'
-    [IO.Compression.ZipFile]::CreateFromDirectory(
-        (Join-Path $repo 'extension'), $tempZip, [IO.Compression.CompressionLevel]::Optimal, $true
-    )
+    $extension = Join-Path $repo 'extension'
+    $zip = [IO.Compression.ZipFile]::Open($tempZip, [IO.Compression.ZipArchiveMode]::Create)
+    try {
+        Get-ChildItem -LiteralPath $extension -File -Recurse | ForEach-Object {
+            $relativePath = $_.FullName.Substring($extension.Length + 1).Replace('\', '/')
+            [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile(
+                $zip, $_.FullName, "extension/$relativePath", [IO.Compression.CompressionLevel]::Optimal
+            )
+        }
+    } finally {
+        $zip.Dispose()
+    }
     $compileArgs = @(
         '/nologo', '/target:winexe', '/optimize+', '/codepage:65001',
         '/reference:System.Drawing.dll', '/reference:System.Windows.Forms.dll',

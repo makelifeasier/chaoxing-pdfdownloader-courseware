@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>超星学习通课件批量下载插件｜Chrome / Edge</title>
+  <meta name="description" content="在 Chrome 或 Edge 打开超星学习通课程，勾选章节，预览并批量下载课件。支持 PDF、PPT、音视频、按章节命名和 ZIP 分包。">
+  <link rel="canonical" href="https://makelifeasier.github.io/chaoxing-pdfdownloader-courseware/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="超星学习通课件批量下载插件">
+  <meta property="og:description" content="在 Chrome 或 Edge 勾选章节，预览课件，再批量下载或打包。">
+  <meta property="og:url" content="https://makelifeasier.github.io/chaoxing-pdfdownloader-courseware/">
+  <meta property="og:image" content="https://makelifeasier.github.io/chaoxing-pdfdownloader-courseware/courseware-selection.jpg">
+  <link rel="icon" href="icon.png" type="image/png">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell site-nav">
+      <a class="brand" href="./"><img src="icon.png" alt="" width="32" height="32">超星课件下载</a>
+      <nav aria-label="页面导航">
+        <a href="#install">安装</a>
+        <a href="#faq">常见问题</a>
+        <a href="https://github.com/makelifeasier/chaoxing-pdfdownloader-courseware">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="page-title">
+      <div class="shell hero-layout">
+        <div class="hero-copy">
+          <h1 id="page-title">超星学习通<br>课件批量下载插件</h1>
+          <p class="intro">勾选要下载的章节，先预览，再挑出需要的课件。支持按章节命名，也可以把 PDF、音视频和其他课件分别打包。</p>
+          <div class="actions">
+            <a class="button" href="https://raw.githubusercontent.com/makelifeasier/chaoxing-pdfdownloader-courseware/main/installer/ChaoxingCoursewareSetup.exe">下载 Windows 安装器</a>
+            <a class="button button-secondary" href="https://github.com/makelifeasier/chaoxing-pdfdownloader-courseware/archive/refs/heads/main.zip">下载 ZIP</a>
+          </div>
+          <p class="support">适用于 Chrome 和 Microsoft Edge · 开源软件</p>
+        </div>
+        <figure class="app-preview">
+          <img src="courseware-selection.jpg" alt="测试课程中的课件选择面板。左侧勾选章节和课件，右侧设置打包方式并查看进度。" width="1280" height="1116" fetchpriority="high">
+          <figcaption>扩展界面，使用测试课程演示</figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="section" id="install" aria-labelledby="install-title">
+      <div class="shell section-layout">
+        <header>
+          <h2 id="install-title">安装与使用</h2>
+          <p>安装后打开学习通的课程章节页，即可扫描和选择课件。</p>
+        </header>
+        <div class="steps">
+          <article>
+            <h3>Windows 安装器</h3>
+            <p>打开安装器，勾选 Chrome 或 Edge，点击「安装」。浏览器还没开启开发人员模式时，按安装器提示开启。安装器无需管理员权限，目前未签名。</p>
+            <p><a href="https://github.com/makelifeasier/chaoxing-pdfdownloader-courseware#安装">查看校验值和完整安装步骤</a></p>
+          </article>
+          <article>
+            <h3>ZIP 手动安装</h3>
+            <p>解压 ZIP，在 Chrome 打开 <code>chrome://extensions/</code>，或在 Edge 打开 <code>edge://extensions/</code>。开启开发人员模式，再点「加载已解压的扩展」，选择 <code>extension</code> 文件夹。</p>
+          </article>
+          <article>
+            <h3>选择并下载</h3>
+            <p>登录学习通并打开课程。点「课件批量下载」，勾选章节后开始扫描。然后逐份预览或勾选课件，选择直接保存或 ZIP 打包。空章节会自动跳过。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+    <section class="section faq" id="faq" aria-labelledby="faq-title">
+      <div class="shell section-layout">
+        <header><h2 id="faq-title">常见问题</h2></header>
+        <div class="questions">
+          <details>
+            <summary>下载的课件在哪里？</summary>
+            <p>在浏览器默认下载目录下的「超星课件 / 课程名」文件夹。每份文件可以选择保留原名或按章节命名。</p>
+          </details>
+          <details>
+            <summary>怎么选择视频或音频？</summary>
+            <p>扫描后打开「显示音视频」，再勾选需要下载的文件。浏览器支持的音视频可以在下载前预览。</p>
+          </details>
+          <details>
+            <summary>扫描失败怎么办？</summary>
+            <p>先确认学习通已经登录，能在课程页打开相应章节。刷新课程页后再扫描。下载个别文件失败时，可以在面板里重试。</p>
+          </details>
+          <details>
+            <summary>扩展会上传我的课程记录吗？</summary>
+            <p>课件清单、选择和下载记录保存在当前浏览器。版本检查只读取 GitHub 上公开的版本文件。</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="shell">
+      <span>makelifeasier · GPL-3.0-or-later</span>
+      <nav aria-label="项目链接">
+        <a href="https://github.com/makelifeasier/chaoxing-pdfdownloader-courseware">源码</a>
+        <a href="https://github.com/makelifeasier/chaoxing-pdfdownloader-courseware/blob/main/PRIVACY.md">隐私说明</a>
+        <a href="https://github.com/makelifeasier/chaoxing-pdfdownloader-courseware/issues">问题反馈</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

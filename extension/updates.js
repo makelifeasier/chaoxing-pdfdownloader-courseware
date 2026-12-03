@@ -3,7 +3,7 @@ const status = document.getElementById('update-status');
 const button = document.getElementById('check-update');
 const link = document.getElementById('update-link');
 const cacheKey = 'courseware:update-check';
-const manifestURL = 'https://raw.githubusercontent.com/makelifeasier/chaoxing-courseware/main/extension/manifest.json';
+const manifestURL = 'https://raw.githubusercontent.com/makelifeasier/chaoxing-pdfdownloader-courseware/main/extension/manifest.json';
 document.getElementById('extension-version').textContent = 'v'+version;
 
 function isNewer(remote) {
