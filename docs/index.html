@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>超星学习通课件批量下载插件｜Chrome / Edge</title>
-  <meta name="description" content="在 Chrome 或 Edge 打开超星学习通课程，勾选章节，预览并批量下载课件。支持 PDF、PPT、音视频、按章节命名和 ZIP 分包。">
+  <title>超星学习通课件批量下载器｜Chrome 和 Edge 扩展</title>
+  <meta name="description" content="适用于 Chrome 和 Edge 的学习通课件下载器。可一次选择多个章节，预览并挑选 PDF、PPT 等课件，保留原名或按章节命名，也能打包成 ZIP。">
   <link rel="canonical" href="https://makelifeasier.github.io/chaoxing-pdfdownloader-courseware/">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="超星学习通课件批量下载插件">
-  <meta property="og:description" content="在 Chrome 或 Edge 勾选章节，预览课件，再批量下载或打包。">
+  <meta property="og:title" content="超星学习通课件批量下载器">
+  <meta property="og:description" content="在 Chrome 或 Edge 预览并挑选多个章节的 PDF、PPT 等课件，支持原名、章节名和 ZIP 分包。">
   <meta property="og:url" content="https://makelifeasier.github.io/chaoxing-pdfdownloader-courseware/">
   <meta property="og:image" content="https://makelifeasier.github.io/chaoxing-pdfdownloader-courseware/courseware-selection.jpg">
   <link rel="icon" href="icon.png" type="image/png">
@@ -29,8 +29,8 @@
     <section class="hero" aria-labelledby="page-title">
       <div class="shell hero-layout">
         <div class="hero-copy">
-          <h1 id="page-title">超星学习通<br>课件批量下载插件</h1>
-          <p class="intro">勾选要下载的章节，先预览，再挑出需要的课件。支持按章节命名，也可以把 PDF、音视频和其他课件分别打包。</p>
+          <h1 id="page-title">超星学习通<br>课件批量下载器</h1>
+          <p class="intro">打开学习通课程，勾选多个章节，再预览和挑选需要的 PDF、PPT 等课件。文件可以保留原名或按章节命名，也可以按类型分开打包。</p>
           <div class="actions">
             <a class="button" href="https://raw.githubusercontent.com/makelifeasier/chaoxing-pdfdownloader-courseware/main/installer/ChaoxingCoursewareSetup.exe">下载 Windows 安装器</a>
             <a class="button button-secondary" href="https://github.com/makelifeasier/chaoxing-pdfdownloader-courseware/archive/refs/heads/main.zip">下载 ZIP</a>
@@ -61,7 +61,7 @@
           </article>
           <article>
             <h3>选择并下载</h3>
-            <p>登录学习通并打开课程。点「课件批量下载」，勾选章节后开始扫描。然后逐份预览或勾选课件，选择直接保存或 ZIP 打包。空章节会自动跳过。</p>
+            <p>登录学习通并打开课程章节页。点「课件批量下载」，勾选章节，再点「扫描并选择课件」。空章节会自动跳过。确认文件后点「下载选中课件」，也可勾选 ZIP 打包。</p>
           </article>
         </div>
       </div>
@@ -70,6 +70,14 @@
       <div class="shell section-layout">
         <header><h2 id="faq-title">常见问题</h2></header>
         <div class="questions">
+          <details>
+            <summary>一节课有多份课件，能只下载其中几份吗？</summary>
+            <p>可以。扫描后，每个章节下都会列出找到的课件。点文件旁的「预览」确认内容，再取消勾选不需要的文件。单独下载和 ZIP 打包都只保存已选文件。</p>
+          </details>
+          <details>
+            <summary>可以下载 PPT 原文件吗？</summary>
+            <p>课程提供 PPT 或 PPTX 原文件时，会优先保存原格式。只有 PDF 可用时，扩展会保存为 PDF。Office 文件能否预览取决于学习通有没有提供 PDF 预览。</p>
+          </details>
           <details>
             <summary>下载的课件在哪里？</summary>
             <p>在浏览器默认下载目录下的「超星课件 / 课程名」文件夹。每份文件可以选择保留原名或按章节命名。</p>

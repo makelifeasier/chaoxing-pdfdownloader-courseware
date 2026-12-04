@@ -1,6 +1,6 @@
-# 超星学习通课件批量下载插件
+# 超星学习通课件批量下载器
 
-在 Chrome 或 Microsoft Edge 打开超星学习通课程，勾选章节，预览并批量下载课件。支持 PDF、PPT、音视频、按章节命名和 ZIP 分包。
+在 Chrome 或 Microsoft Edge 中打开超星学习通课程，可多选课节并预览、单独勾选 PDF、PPT 等课件。支持按章节名或原文件名保存，也可打包为 ZIP 批量下载。
 
 [下载首页](https://makelifeasier.github.io/chaoxing-pdfdownloader-courseware/) · [下载 Windows 安装器](https://raw.githubusercontent.com/makelifeasier/chaoxing-pdfdownloader-courseware/main/installer/ChaoxingCoursewareSetup.exe) · [下载 ZIP](https://github.com/makelifeasier/chaoxing-pdfdownloader-courseware/archive/refs/heads/main.zip) · [安装步骤](#安装)
 
