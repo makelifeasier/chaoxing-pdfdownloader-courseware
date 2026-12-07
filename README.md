@@ -2,7 +2,7 @@
 
 在 Chrome 或 Microsoft Edge 中打开超星学习通课程，可多选课节并预览、单独勾选 PDF、PPT 等课件。支持按章节名或原文件名保存，也可打包为 ZIP 批量下载。
 
-[下载首页](https://makelifeasier.github.io/chaoxing-pdfdownloader-courseware/) · [下载 Windows 安装器](https://raw.githubusercontent.com/makelifeasier/chaoxing-pdfdownloader-courseware/main/installer/ChaoxingCoursewareSetup.exe) · [下载 ZIP](https://github.com/makelifeasier/chaoxing-pdfdownloader-courseware/archive/refs/heads/main.zip) · [安装教程](INSTALL.md)
+[从 Edge 扩展商店安装](https://microsoftedge.microsoft.com/addons/detail/ieclnbmkidkfcclmnohoncidlldncfcl) · [下载首页](https://makelifeasier.github.io/chaoxing-pdfdownloader-courseware/) · [下载 Windows 安装器](https://raw.githubusercontent.com/makelifeasier/chaoxing-pdfdownloader-courseware/main/installer/ChaoxingCoursewareSetup.exe) · [下载 ZIP](https://github.com/makelifeasier/chaoxing-pdfdownloader-courseware/archive/refs/heads/main.zip) · [安装教程](INSTALL.md)
 
 ![课件选择面板。左侧扫描和选择课件，右侧显示下载设置和任务进度。](docs/courseware-selection.jpg)
 
@@ -17,6 +17,8 @@
 | 有文件失败，或者中途关了页面 | 查看每份文件的结果，重试失败项，或重新打开同一课程继续下载。已保存的文件会跳过 |
 
 ## 安装
+
+**Microsoft Edge（推荐）**：在 [Microsoft Edge 扩展商店](https://microsoftedge.microsoft.com/addons/detail/ieclnbmkidkfcclmnohoncidlldncfcl)打开「超星课件批量下载」，点击「获取」，无需开启开发人员模式。安装后刷新已打开的学习通页面。Chrome 或需要手动安装时，使用下方方式。
 
 **Windows 安装器**
 
