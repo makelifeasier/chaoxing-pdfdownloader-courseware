@@ -1,8 +1,12 @@
 # 超星学习通课件批量下载器安装教程
 
-扩展适用于 Chrome 和 Microsoft Edge。Windows 可以用安装器，也可以用 ZIP 手动安装，两种方式任选一种。
+扩展适用于 Chrome 和 Microsoft Edge。Edge 推荐通过扩展商店安装；Chrome 或需要手动安装时，可用 Windows 安装器或 ZIP。
 
 两个安装包都可以在[下载页](https://makelifeasier.github.io/chaoxing-pdfdownloader-courseware/)找到。
+
+## 从 Edge 扩展商店安装（推荐）
+
+在 Microsoft Edge 打开[Microsoft Edge 扩展商店](https://microsoftedge.microsoft.com/addons/detail/ieclnbmkidkfcclmnohoncidlldncfcl)的「超星课件批量下载」，点击「获取」并确认添加扩展。无需开启开发人员模式。安装后刷新已打开的学习通页面。
 
 ## 用 Windows 安装器
 
