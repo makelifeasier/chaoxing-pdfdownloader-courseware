@@ -1,6 +1,9 @@
 using System;
 using System.IO;
 using System.IO.Compression;
+using System.Globalization;
+using System.Runtime.Serialization.Json;
+using System.Xml;
 
 internal static class ExtensionFiles
 {
@@ -26,6 +29,14 @@ internal static class ExtensionFiles
                     if (!File.Exists(Path.Combine(staged, required)))
                         throw new IOException("安装包缺少 " + required + "。");
 
+                // Under the installation lock, before moving the installed directory.
+                var candidate = ReadVersion(staged);
+                if (Directory.Exists(destination))
+                {
+                    var current = ReadVersion(destination);
+                    if (candidate.CompareTo(current) < 0)
+                        throw new IOException("安装包版本 " + candidate + " 低于已安装的 " + current + "，未覆盖旧目录。");
+                }
                 Publish(staged, destination, backup);
                 return destination;
             }
@@ -33,6 +44,39 @@ internal static class ExtensionFiles
             {
                 TryRemove(stage);
             }
+        }
+    }
+
+    private static Version ReadVersion(string folder)
+    {
+        // The framework JSON reader distinguishes the string "1" from the invalid numeric value 1.
+        using (var input = File.OpenRead(Path.Combine(folder, "manifest.json")))
+        using (var reader = JsonReaderWriterFactory.CreateJsonReader(input, new XmlDictionaryReaderQuotas()))
+        {
+            var doc = new XmlDocument { XmlResolver = null };
+            doc.Load(reader);
+            var root = doc.DocumentElement;
+            var versions = root == null ? null : root.SelectNodes("version");
+            if (root == null || root.GetAttribute("type") != "object" || versions.Count != 1 ||
+                ((XmlElement)versions[0]).GetAttribute("type") != "string")
+                throw new InvalidDataException("无法确认扩展 manifest.json 版本，未替换扩展。");
+
+            var pieces = versions[0].InnerText.Split('.');
+            var numbers = new int[4];
+            if (pieces.Length <= 4)
+            {
+                for (int i = 0; i < pieces.Length; ++i)
+                {
+                    ushort n;
+                    if (!ushort.TryParse(pieces[i], NumberStyles.None, CultureInfo.InvariantCulture, out n)
+                        || pieces[i] != n.ToString(CultureInfo.InvariantCulture))
+                        throw new InvalidDataException("扩展版本格式无效，未替换扩展。");
+                    numbers[i] = n;
+                }
+                if (numbers[0] + numbers[1] + numbers[2] + numbers[3] > 0)
+                    return new Version(numbers[0], numbers[1], numbers[2], numbers[3]);
+            }
+            throw new InvalidDataException("扩展版本格式无效，未替换扩展。");
         }
     }
 

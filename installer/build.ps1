@@ -27,6 +27,7 @@ try {
     }
     $compileArgs = @(
         '/nologo', '/target:winexe', '/optimize+', '/codepage:65001',
+        '/reference:System.Runtime.Serialization.dll', '/reference:System.Xml.dll',
         '/reference:System.Drawing.dll', '/reference:System.Windows.Forms.dll',
         '/reference:System.IO.Compression.dll', '/reference:System.IO.Compression.FileSystem.dll',
         "/reference:$wpf\UIAutomationClient.dll", "/reference:$wpf\UIAutomationTypes.dll",

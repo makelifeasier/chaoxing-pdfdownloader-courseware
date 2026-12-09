@@ -31,7 +31,7 @@
 
 安装器无需管理员权限，扩展保存到当前用户的应用数据目录。安装器暂未签名。可查看 [安装器源码](installer/Program.cs)、[浏览器引导源码](installer/BrowserGuide.cs) 和 [构建脚本](installer/build.ps1)。
 
-SHA-256：`D5AED3EFBF65C5AC5180D7F2EF3DBC054A0A7492D0FFD0E44EE02CA55C7FBFBF`
+已核对的 Windows 安装器内置扩展版本：**1.0.10**；仅适用于 SHA-256 为 `D5AED3EFBF65C5AC5180D7F2EF3DBC054A0A7492D0FFD0E44EE02CA55C7FBFBF` 的文件。不代表商店当前版本。
 
 **ZIP 手动安装**
 
@@ -58,17 +58,27 @@ SHA-256：`D5AED3EFBF65C5AC5180D7F2EF3DBC054A0A7492D0FFD0E44EE02CA55C7FBFBF`
 
 ## 更新
 
-打开面板时会检查版本，检查结果在本地保留一天。面板底部也可以手动检查。有新版时，按提示下载安装包，覆盖原文件夹，然后在浏览器的扩展管理页点「重新加载」。
+- **从 Edge 扩展商店安装：** 更新由 Edge 分发。不要为了更新去覆盖目录、加载 ZIP 或运行 Windows 安装器。可在 `edge://extensions/` 查看已安装版本。
+- **从 ZIP 或 Windows 安装器安装：** 面板对照的是 GitHub 主分支源码，不是已发布安装包清单。结果最多缓存一天，也可手动重查。ZIP 在原路径更新；EXE 先核对其内置版本，不能只看主分支版本。详见[按原渠道更新](INSTALL.md#manual-upgrade)。
+- **从手动版转商店版：** 先完成当前任务，停用旧版但不要卸载，启用商店版，刷新课程页并用一份小课件验证。两个安装的记录不保证互通；[完整切换和回退步骤](INSTALL.md#switch-channel)。
 
 文件旁会显示保存结果。点「重试失败项」可重试勾选的失败文件，ZIP 模式会生成补充包。重新打开同一课程的下载面板可继续处理剩余文件，尚未保存的 ZIP 需要重新打包。
 
 ## 权限和数据
 
-扩展使用浏览器里已有的学习通登录状态，访问超星课程页和 cldisk 文件服务器。课件清单、勾选和保存记录存在当前浏览器。更新检查只读取本仓库公开的版本文件，不发送学习通登录信息、课程地址或课件记录。
+扩展使用浏览器里已有的学习通登录状态，访问超星课程页和 cldisk 文件服务器。课件清单、勾选和保存记录存在当前浏览器。手动版的版本检查只读取本仓库公开的源码版本文件，不发送学习通登录信息、课程地址或课件记录。
 
 ## 测试
 
 有 Node.js 时，在仓库根目录运行 `npm ci` 和 `npm test`。运行浏览器测试前，用 `npx playwright install chromium` 安装 Chromium，并准备本机 Edge，再运行 `npm run test:browser`。
+
+## 维护者：构建商店候选包
+
+在仓库根目录运行 `python3 tools/build_edge_store.py`（Windows 可用 `py -3`，需 Python 3.8+）。结果为 `dist/edge-store.zip`，不是 EXE 或 GitHub 源码 ZIP；不会修改 `extension/` 或自动提交。候选包保留课程所需权限，移除手动更新脚本、交互控件与 GitHub 更新主机权限。不要直接把手动版目录打包提交商店。脚本不会修改版本号，要发布时须另行核对并审批版本与商店包。
+
+旧的 1.0.10 手动客户端仍检查主分支。下次发布时，先准备与版本匹配的可下载产物，或把新版 EXE、校验值和主分支版本一起发布；不要提前只提高版本号。旧 EXE 本身不会因源码变更而获得防降级保护。
+
+本地验证：`python3 -m unittest discover -s tests -p test_store_package.py`；有 .NET 8 SDK 时可运行 `dotnet run --project tests/installer/GuardTests.csproj` 验证核心目录替换逻辑（不运行 Windows 安装 UI）。
 
 ## 许可
 

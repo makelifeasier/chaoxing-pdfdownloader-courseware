@@ -111,7 +111,7 @@ test('Preview lets the user remove a PDF from the download selection',async()=>{
     expect(await worker.evaluate(()=>chrome.downloads.search({}))).toHaveLength(0);
     await context.route('https://raw.githubusercontent.com/**',route=>route.fulfill({json:{version:'9.0.0'}}));
     await manager.locator('#check-update').click();
-    await expect(manager.locator('#update-status')).toContainText('有新版本 v9.0.0');
+    await expect(manager.locator('#update-status')).toContainText('GitHub 主分支版本更高：v9.0.0');
     await expect(manager.locator('#update-link')).toBeVisible();
   }finally{await context.close();}
 });
