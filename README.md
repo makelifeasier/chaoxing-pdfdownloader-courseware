@@ -1,12 +1,14 @@
 # 超星学习通课件批量下载器
 
+[English quick start](#english-quick-start)
+
 在 Chrome 或 Microsoft Edge 中打开超星学习通课程，可多选课节并预览、单独勾选 PDF、PPT 等课件。支持按章节名或原文件名保存，也可打包为 ZIP 批量下载。
 
 [从 Edge 扩展商店安装](https://microsoftedge.microsoft.com/addons/detail/ieclnbmkidkfcclmnohoncidlldncfcl) · [下载首页](https://makelifeasier.github.io/chaoxing-pdfdownloader-courseware/) · [下载 Windows 安装器](https://raw.githubusercontent.com/makelifeasier/chaoxing-pdfdownloader-courseware/main/installer/ChaoxingCoursewareSetup.exe) · [下载 ZIP](https://github.com/makelifeasier/chaoxing-pdfdownloader-courseware/archive/refs/heads/main.zip) · [安装教程](INSTALL.md)
 
-![课件选择面板。左侧扫描和选择课件，右侧显示下载设置和任务进度。](docs/courseware-selection.jpg)
+![课件选择面板。左侧扫描和选择课件，右侧显示下载设置和任务进度。](docs/courseware.gif)
 
-*演示使用测试课程。*
+*演示使用测试课程。请只保存有权下载的资料。*
 
 | 想做什么 | 怎么操作 |
 | --- | --- |
@@ -73,3 +75,9 @@ SHA-256：`D5AED3EFBF65C5AC5180D7F2EF3DBC054A0A7492D0FFD0E44EE02CA55C7FBFBF`
 ## 许可
 
 项目使用 GPL-3.0-or-later。[fflate 0.8.3](https://github.com/101arrowz/fflate/tree/v0.8.3) 随扩展提供，使用 MIT 许可。许可文件位于扩展目录的 `vendor` 文件夹。实现参考了 [超星学习通章节资源直链下载（融合版）](https://github.com/KenXK/ChaoxingDownload_FusionEdition) 的资源读取方式。
+
+## English quick start
+
+Select chapters in Chaoxing (Xuexitong), preview PDF and PPT files and export a ZIP. Only save course materials you have permission to download.
+
+[Setup guide (Chinese)](https://github.com/makelifeasier/chaoxing-pdfdownloader-courseware/blob/main/INSTALL.md) · [All projects](https://makelifeasier.github.io/)
