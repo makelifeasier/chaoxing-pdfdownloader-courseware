@@ -1,6 +1,6 @@
 # 超星学习通课件批量下载器
 
-[English quick start](#english-quick-start) · [留言 / Feedback](https://github.com/makelifeasier/chaoxing-pdfdownloader-courseware/discussions/1)
+[English quick start](#english-quick-start) · [留言 / Feedback](https://github.com/makelifeasier/chaoxing-pdfdownloader-courseware/discussions/1) · [mklfesr@outlook.com](mailto:mklfesr@outlook.com)
 
 在 Chrome 或 Microsoft Edge 中打开超星学习通课程，可多选课节并预览、单独勾选 PDF、PPT 等课件。支持按章节名或原文件名保存，也可打包为 ZIP 批量下载。
 
