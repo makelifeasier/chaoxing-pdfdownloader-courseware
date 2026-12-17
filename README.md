@@ -1,6 +1,6 @@
 # 超星学习通课件批量下载器
 
-[English quick start](#english-quick-start)
+[English quick start](#english-quick-start) · [留言 / Feedback](https://github.com/makelifeasier/chaoxing-pdfdownloader-courseware/discussions/1)
 
 在 Chrome 或 Microsoft Edge 中打开超星学习通课程，可多选课节并预览、单独勾选 PDF、PPT 等课件。支持按章节名或原文件名保存，也可打包为 ZIP 批量下载。
 
@@ -80,4 +80,4 @@ SHA-256：`D5AED3EFBF65C5AC5180D7F2EF3DBC054A0A7492D0FFD0E44EE02CA55C7FBFBF`
 
 Select chapters in Chaoxing (Xuexitong), preview PDF and PPT files and export a ZIP. Only save course materials you have permission to download.
 
-[Setup guide (Chinese)](https://github.com/makelifeasier/chaoxing-pdfdownloader-courseware/blob/main/INSTALL.md) · [All projects](https://makelifeasier.github.io/)
+[Setup guide (Chinese)](https://github.com/makelifeasier/chaoxing-pdfdownloader-courseware/blob/main/INSTALL.md) · [All projects](https://makelifeasier.github.io/) · [Leave a message](https://github.com/makelifeasier/chaoxing-pdfdownloader-courseware/discussions/1)
