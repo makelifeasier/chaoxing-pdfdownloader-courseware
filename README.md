@@ -1,10 +1,12 @@
-# 超星学习通课件批量下载器
+# 超星学习通课件极速扫描下载｜整门课一起扫，只下载你选的
 
 [English quick start](#english-quick-start) · [留言 / Feedback](https://github.com/makelifeasier/chaoxing-pdfdownloader-courseware/discussions/1) · [mklfesr@outlook.com](mailto:mklfesr@outlook.com)
 
-在 Chrome 或 Microsoft Edge 中打开超星学习通课程，可多选课节并预览、单独勾选 PDF、PPT 等课件。支持按章节名或原文件名保存，也可打包为 ZIP 批量下载。
+**期末复习，几十节课的 PDF 和 PPT 可以一次选完。** 在 Chrome 或 Edge 里打开课程，全选课节或按关键词筛选，点「扫描并选择课件」。**最多 6 个课节并行扫描**，再次扫描优先复用已有清单。
 
-[从 Edge 扩展商店安装](https://microsoftedge.microsoft.com/addons/detail/ieclnbmkidkfcclmnohoncidlldncfcl) · [下载首页](https://makelifeasier.github.io/chaoxing-pdfdownloader-courseware/) · [下载 Windows 安装器](https://raw.githubusercontent.com/makelifeasier/chaoxing-pdfdownloader-courseware/main/installer/ChaoxingCoursewareSetup.exe) · [下载 ZIP](https://github.com/makelifeasier/chaoxing-pdfdownloader-courseware/archive/refs/heads/main.zip) · [安装教程](INSTALL.md)
+预览后直接勾选，保留原名或按章节命名，按文件类型分包成 ZIP。下载时提前读取后续课节。中断后继续下载时跳过已保存的文件，失败项可以单独重试。
+
+[**从 Edge 扩展商店安装**](https://microsoftedge.microsoft.com/addons/detail/ieclnbmkidkfcclmnohoncidlldncfcl) · [下载首页](https://makelifeasier.github.io/chaoxing-pdfdownloader-courseware/) · [下载 Windows 安装器](https://raw.githubusercontent.com/makelifeasier/chaoxing-pdfdownloader-courseware/main/installer/ChaoxingCoursewareSetup.exe) · [下载 ZIP](https://github.com/makelifeasier/chaoxing-pdfdownloader-courseware/archive/refs/heads/main.zip) · [安装教程](INSTALL.md)
 
 ![课件选择面板。左侧扫描和选择课件，右侧显示下载设置和任务进度。](docs/courseware.gif)
 
@@ -78,6 +80,6 @@ SHA-256：`D5AED3EFBF65C5AC5180D7F2EF3DBC054A0A7492D0FFD0E44EE02CA55C7FBFBF`
 
 ## English quick start
 
-Select chapters in Chaoxing (Xuexitong), preview PDF and PPT files and export a ZIP. Only save course materials you have permission to download.
+Scan up to six Chaoxing (Xuexitong) sections in parallel. Pick individual files across chapters, group them into ZIPs by type and retry just the failures. Only save course materials you have permission to download.
 
 [Setup guide (Chinese)](https://github.com/makelifeasier/chaoxing-pdfdownloader-courseware/blob/main/INSTALL.md) · [All projects](https://makelifeasier.github.io/) · [Leave a message](https://github.com/makelifeasier/chaoxing-pdfdownloader-courseware/discussions/1)
